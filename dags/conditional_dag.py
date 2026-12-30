@@ -1,11 +1,10 @@
 from airflow import DAG
-from airflow.operators.python import PythonOperator
+from airflow.operators.python import PythonOperator,BranchPythonOperator
 from datetime import datetime
 from airflow.operators.empty import EmptyOperator
 
 with DAG(
     dag_id="conditional_dag",
-    schedule_interval=None,
     start_date=datetime(2023, 1, 1),
     catchup=False,
 ) as dag:
@@ -20,7 +19,7 @@ with DAG(
         print("Task C executed")
 
     def choose_branch():
-        if datetime.now().weekday() == 0:  # Monday
+        if datetime.now().weekday() == 2:  # wednesday
             return "task_b"
         else:
             return "task_c"
@@ -40,10 +39,11 @@ with DAG(
         python_callable=task_c,
     )
     end_task = EmptyOperator(
-        task_id="end_task"
+        task_id="end_task",
+        trigger_rule="none_failed_min_one_success"  # This ensures that the end_task runs only if one of the branches is executed
     )
 
-    choose_branch = PythonOperator(
+    choose_branch = BranchPythonOperator(
         task_id="choose_branch",
         python_callable=choose_branch,  # Change this to False to execute task_c instead of task_b
     )
