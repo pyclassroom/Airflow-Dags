@@ -1,4 +1,4 @@
-"""Example DAG demonstrating the simplest use of the `@dag` decorator."""
+"""Example of DAG demonstrating the simplest use of the `@dag` decorator."""
 
 from __future__ import annotations
 
