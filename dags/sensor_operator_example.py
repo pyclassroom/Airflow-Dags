@@ -1,7 +1,7 @@
-from airflow.sdk import DAG 
-from airflow.operators.sensor import TimeDeltaSensor
-from datetime import datetime
-from  airflow.operators.bash import BashOperator    
+from datetime import datetime, timedelta
+from airflow.sdk import DAG
+from airflow.sensors.time_delta import TimeDeltaSensor
+from airflow.operators.bash import BashOperator
 
 with DAG(
     dag_id="sensor_operator_example",
@@ -12,7 +12,7 @@ with DAG(
     wait_task = TimeDeltaSensor(
         task_id="wait_task_for_3_minutes",
         delta=timedelta(minutes=3),  # Wait for 3 minutes
-        mode="poke"   
+        mode="reschedule"  # This allows the task to be rescheduled instead of failing if the condition is not met
     )
 
     after_wait = BashOperator(
