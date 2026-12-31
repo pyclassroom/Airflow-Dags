@@ -1,0 +1,19 @@
+from airflow import DAG
+from airflow.operators.empty import EmptyOperator
+
+with DAG(
+    dag_id="new_dag",
+    start_date=datetime(2023, 1, 1),
+    catchup=False,
+) as dag:
+
+    start_task = EmptyOperator(
+        task_id="start_task"
+    )
+
+    end_task = EmptyOperator(
+        task_id="end_task"
+    )
+
+    start_task >> end_task
+
